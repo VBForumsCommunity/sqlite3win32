@@ -63,8 +63,14 @@ typedef unsigned long ULONG_PTR;
 #endif
 
 /*
-** __stdcall wrapper functions for sqlite3_db_config
+** __stdcall wrapper functions for __cdecl sqlite3_db_config
 */
 SQLITE_API int sqlite3_db_config_fp_digits(sqlite3 *db, int NewDigits, int* pOldDigits) {
+#if SQLITE_VERSION_NUMBER >= 3055000 && defined(SQLITE_TESTCTRL_FP_DIGITS) && !defined(SQLITE_UNTESTABLE)
+  /* SQLITE_DBCONFIG_FP_DIGITS is a no-op since 3.55.0.
+  ** When available, use SQLITE_TESTCTRL_FP_DIGITS instead to preserve functionality. */
+  return sqlite3_test_control(SQLITE_TESTCTRL_FP_DIGITS, db, NewDigits, pOldDigits);
+#else
   return sqlite3_db_config(db, SQLITE_DBCONFIG_FP_DIGITS, NewDigits, pOldDigits);
+#endif
 }
